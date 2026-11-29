@@ -2,6 +2,10 @@ const baseURL = "http://localhost:3000"
 
 let menusList = await getData(baseURL + "/restaurant/menus")
 
+function getDOM(id) {
+    return document.getElementById(id)
+}
+
 async function getData(url) {
     const result = await fetch(url)
     return await result.json()
@@ -31,8 +35,26 @@ async function displayMenus(menusList) {
 
 
 async function addMenu() {
-    console.log("añadir");
+    // Terminar para que el push lo haga solo si ese menu numero de menu no eiste en la db
     
+    let newMenu = {
+        number: parseInt(getDOM("number-input").value),
+        firstCourse: getDOM("first-input").value,
+        secondCourse: getDOM("second-input").value,
+        dessert: getDOM("dessert-input").value,
+        price: parseFloat(getDOM("price-input").value)
+    }    
+
+    await fetch(baseURL + "/restaurant/add-menu", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(newMenu)
+    })    
+
+    menusList.push(newMenu)
+    displayMenus(menusList)
 }
 
 async function editMenu() {
