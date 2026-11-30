@@ -1,24 +1,88 @@
 const baseURL = "http://localhost:3000"
 
-let menusList = await getData(baseURL + "/restaurant/menus")
+let menusList = await getData("/restaurant/menus")
+displayMenus(menusList)
+
+
+getDOM("add-menu-btn").addEventListener("click", async () => {
+    const baseMenu = {
+        number: 0,
+        firstCourse: "",
+        secondCourse: "",
+        dessert: "",
+        price: 0
+    }
+    await displayForm(baseMenu)
+})
+
+async function getData(url) {
+    const result = await fetch(baseURL + url)
+    return await result.json()
+}
+
+async function doMethod(url, method, body) {
+    const result = await fetch(baseURL + url, {
+        method: method,
+        headers: {
+            "Content-Type": "application/json",
+
+        },
+        body: JSON.stringify(body)
+    })
+
+    return await result.json()
+
+}
+
+async function fetchHTML(file) {
+    let result = await fetch(file)
+    return await result.text()
+}
 
 function getDOM(id) {
     return document.getElementById(id)
 }
 
-async function getData(url) {
-    const result = await fetch(url)
-    return await result.json()
+function addEventsToButtons(buttonId, eventType, callback) {
+    getDOM(buttonId).addEventListener(eventType, callback)
 }
 
-function addEventsToButtons(buttonId, eventType, callback) {
-    document.getElementById(buttonId).addEventListener(eventType, callback)
+async function displayForm(menu) {
+    getDOM("menu-0").innerHTML = ""
+    displayMenus(menusList)
+
+    let form = await fetchHTML("./menu_form.html")
+
+    getDOM(`menu-${menu.number}`).innerHTML = form
+    getDOM(`number-title`).innerText = `Menú ${menu.number}`
+    getDOM(`first-input`).value = menu.firstCourse
+    getDOM(`second-input`).value = menu.secondCourse
+    getDOM(`dessert-input`).value = menu.dessert
+    getDOM(`price-input`).value = menu.price
+
+    if (menu.number == 0) {
+        getDOM("number-container").innerHTML = `
+            <label for="">Numero:</label>
+            <input id="number-input" type="text">
+        `
+
+        getDOM("accept-btn").addEventListener("click", async () => {
+            await addMenu()
+        })
+
+    } else {
+        getDOM("accept-btn").addEventListener("click", async () => {
+            await editMenu(menu.number)
+        })
+    }
+
+
 }
 
 async function displayMenus(menusList) {
-    document.getElementById("menus-container").innerHTML = ""
+    getDOM("menus-container").innerHTML = ""
     menusList.forEach(menu => {
-        document.getElementById("menus-container").innerHTML += `
+        getDOM("menus-container").innerHTML += `
         <div class="menu" id="menu-${menu.number}">
             <div>
                 <h2>Menú ${menu.number}</h2>
@@ -27,13 +91,17 @@ async function displayMenus(menusList) {
                 <p>${menu.dessert}</p>
                 <p>${menu.price} €</p>
             </div>
+            <button id="edit-menu-${menu.number}-btn">Editar menú</button>
             <button id="delete-menu-${menu.number}-btn">Borrar menú</button>
         </div>
         `
     });
 
     menusList.forEach(menu => {
-        getDOM("delete-menu-${menu.number}-btn").addEventListener("click" , async () => {
+        getDOM(`edit-menu-${menu.number}-btn`).addEventListener("click", () => {
+            displayForm(menu)
+        })
+        getDOM(`delete-menu-${menu.number}-btn`).addEventListener("click", async () => {
             await deleteMenu(menu.number)
         })
     })
@@ -41,46 +109,60 @@ async function displayMenus(menusList) {
 
 
 async function addMenu() {
-    // Terminar para que el push lo haga solo si ese menu numero de menu no eiste en la db
-    
     let newMenu = {
         number: parseInt(getDOM("number-input").value),
         firstCourse: getDOM("first-input").value,
         secondCourse: getDOM("second-input").value,
         dessert: getDOM("dessert-input").value,
         price: parseFloat(getDOM("price-input").value)
-    }    
+    }
 
-    await fetch(baseURL + "/restaurant/add-menu", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(newMenu)
-    })    
+    const result = await doMethod("/restaurant/add-menu", "POST", newMenu)
 
-    menusList.push(newMenu)
-    displayMenus(menusList)
+    if (result.acknowledged) {
+        menusList.push(newMenu)
+        displayMenus(menusList)
+    }
 }
 
-async function editMenu() {
-    console.log("editar");
-    
+async function editMenu(number) {
+    let editedMenu = {
+        number: number,
+        firstCourse: getDOM("first-input").value,
+        secondCourse: getDOM("second-input").value,
+        dessert: getDOM("dessert-input").value,
+        price: parseFloat(getDOM("price-input").value)
+    }
+
+    const result = await doMethod("/restaurant/edit-menu", "PUT", editedMenu)
+
+    if (result.modifiedCount == 1) {
+        getDOM("form").innerHTML = "<p>Menu actualizado</p>"
+
+        setTimeout(() => {
+            menusList.forEach((menu, index) => {
+                if (menu.number == editedMenu.number) {
+                    menusList[index] = editedMenu
+                }
+            })
+            displayMenus(menusList)
+        }, 1500)
+    }
 }
 
 async function deleteMenu(number) {
-    const result = await fetch(baseURL + "/restaurant/delete-menu", {
-        method: "DELETE",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({number: number})
+    await doMethod("/restaurant/delete-menu", "DELETE", { number: number })
+
+    menusList.forEach((menu, index) => {
+        if (menu.number == number) {
+            menusList.splice(index, 1)
+        }
     })
 
-    return await result.json()
+    displayMenus(menusList)
 }
 
-displayMenus(menusList)
-addEventsToButtons("add-menu-btn", "click", addMenu)
-addEventsToButtons("edit-menu-btn", "click", editMenu)
+
+// addEventsToButtons("add-menu-btn", "click", addMenu)
+// addEventsToButtons("edit-menu-btn", "click", editMenu)
 // addEventsToButtons("delete-menu-btn", "click", deleteMenu)
