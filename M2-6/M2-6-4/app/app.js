@@ -31,6 +31,12 @@ async function displayMenus(menusList) {
         </div>
         `
     });
+
+    menusList.forEach(menu => {
+        getDOM("delete-menu-${menu.number}-btn").addEventListener("click" , async () => {
+            await deleteMenu(menu.number)
+        })
+    })
 }
 
 
@@ -62,8 +68,16 @@ async function editMenu() {
     
 }
 
-async function deleteMenu() {
-    console.log("borrar");  
+async function deleteMenu(number) {
+    const result = await fetch(baseURL + "/restaurant/delete-menu", {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({number: number})
+    })
+
+    return await result.json()
 }
 
 displayMenus(menusList)
