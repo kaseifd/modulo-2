@@ -4,7 +4,7 @@ import dotenv from "dotenv"
 import { connectDb } from "./db.js"
 // import rooms from "./rooms.js"
 import clients from "./clients.js"
-// import reservations from "./reservations.js"
+import reservations from "./reservations.js"
 import data from "./data.js"
 
 
@@ -19,7 +19,7 @@ app.locals.db = await connectDb()
 
 // app.use("/rooms", rooms)
 app.use("/clients", clients)
-// app.use("/reservations", reservations)
+app.use("/reservations", reservations)
 app.use("/create-data", data)
 
 app.listen(process.env.PORT)
