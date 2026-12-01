@@ -1,3 +1,7 @@
-import { Router } from "express";
+// import { Router } from "express";
 
-export default rooms 
+// const router = Router()
+
+// router.get
+
+// export default router 
