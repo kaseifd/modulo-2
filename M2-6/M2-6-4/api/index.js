@@ -16,34 +16,20 @@ let db = await connectDb()
 
 app.get("/restaurant/menus", async (req, res) => {
     let menus = await db.collection("menus").find().toArray()
+    
     res.send(menus)
 })
 
 app.post("/restaurant/add-menu", async (req, res) => {
     let newMenu = req.body
     let response = await db.collection("menus").insertOne(newMenu)
+
     res.send(response)
 })
 
 app.put("/restaurant/edit-menu", async (req, res) => {
     let editedMenu = req.body
-
-    // esta forma tiene editedMenu {
-    // "number": 9,
-    // "firstCourse": "Croquetas de jamón",
-    // "secondCourse": "Bacalao al pil pil",
-    // "dessert": "Tarta de manzana",
-    // "price": 19.50
-    // }
-
-    let response = await db.collection("menus").updateOne({number: editedMenu.number}, 
-    {$set: {
-        firstCourse: editedMenu.firstCourse, 
-        secondCourse: editedMenu.secondCourse, 
-        dessert: editedMenu.dessert, 
-        price: editedMenu.price
-        }
-    })
+    let response = await db.collection("menus").updateOne({number: editedMenu.number}, {$set: {editedMenu}})
 
     res.send(response)
 })
