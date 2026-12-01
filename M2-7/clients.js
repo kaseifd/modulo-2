@@ -12,10 +12,19 @@ router.post("/new-client", async (req, res) => {
     let response
 
     if (!clientExist) {
-        response = await db.collection("clients").insertOne(newClient)
+        const result = await db.collection("clients").insertOne(newClient)
+        response =  {
+            message: "Cliente registrado correctamente",
+            state: true,
+            insertedId: result.insertedId
+        }
 
     } else {
-        response = "El cliente ya está registrado"
+        response = {
+            message: "El cliente ya está registrado",
+            state: false,
+            insertedId: {}
+        }
     }
 
     res.send(response)
